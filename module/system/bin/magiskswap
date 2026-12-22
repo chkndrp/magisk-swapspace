@@ -24,6 +24,7 @@ VALUE="$2";
 OPTIONALVALUE="$3";
 
 # Import common functions from file
+# shellcheck disable=SC1091
 . "$MODPATH/common.sh";
 
 # Abort - Print message and exit
