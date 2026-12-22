@@ -3,4 +3,4 @@
 *.sh diff=bash
 *.md diff=markdown
 
-system/bin/** text eol=lf
+module/system/bin/* -text diff=bash
