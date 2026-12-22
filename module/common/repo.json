@@ -1,16 +1,25 @@
 {
-    "support": "https://github.com/Magisk-Modules-Alt-Repo/magisk-swapspace/issues",
-    "license": "GPL-3.0",
     "root": {
         "kernelsu": ">= 0.9.4",
         "magisk": ">= 27.0"
-    }
+    },
+    "manager": {
+        "kernelsu": {
+            "min": 11838
+        },
+        "magisk": {
+            "min": 27000
+        }
+    },
+    "license": "GPL-3.0-or-later",
     "categories": [
         "Configurable",
         "Tweaks and Hacks",
         "System",
         "Misc"
     ],
-    "readme": "https://raw.githubusercontent.com/Magisk-Modules-Alt-Repo/magisk-swapspace/master/README.md"
-    "homepage": "https://github.com/Magisk-Modules-Alt-Repo/magisk-swapspace"
+    "readme": "https://raw.githubusercontent.com/chkndrp/magisk-swapspace/master/README.md",
+    "homepage": "https://github.com/chkndrp/magisk-swapspace",
+    "support": "https://github.com/chkndrp/magisk-swapspace/issues",
+    "donate": "https://ko-fi.com/chkndrp"
 }
