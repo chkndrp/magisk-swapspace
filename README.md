@@ -9,7 +9,7 @@ This module allows for creating a persistent swap space on android
 
 ## Usage:
 ```
-magisk-swapspace by chkndrp ⓒ GPLv3 license
+magisk-swapspace by chkndrp ⓒ GPL-2.0-only
 usage: magiskswap <COMMAND> <VALUE> [OPTIONAL]
 
 create <size: GB> [priority] [preserve]
