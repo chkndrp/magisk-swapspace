@@ -282,6 +282,9 @@ for i in $(find $MODPATH -type f \( -name "*.sh" -o -name "*.prop" -o -name "*.r
   esac
 done
 
+# Configure the command with its installed module path
+sed -i "1a MODPATH=\"$NVBASE/modules/$MODID\"" "$MODPATH/system/bin/magiskswap" || abort "Cannot configure magiskswap module path"
+
 $IS64BIT || for i in $(find $MODPATH/system -type d -name "lib64"); do rm -rf $i 2>/dev/null; done  
 [ -d "/system/priv-app" ] || mv -f $MODPATH/system/priv-app $MODPATH/system/app 2>/dev/null
 [ -d "/system/xbin" ] || mv -f $MODPATH/system/xbin $MODPATH/system/bin 2>/dev/null
