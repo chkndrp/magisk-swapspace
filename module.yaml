@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/KernelSU-Modules/tools/main/schemas/module.schema.json
+schemaVersion: 1
+id: magisk-swapspace
+name: Magisk SwapSpace
+summary: This module allows for creating a persistent swap space on android 
+description: README.md
+license: GPL-2.0-only
+homepage: https://github.com/chkndrp/magisk-swapspace
+support: https://github.com/chkndrp/magisk-swapspace/issues
+tags: [system, swap, swapspace, swapfile, swappiness]
+authors:
+  - name: chkndrp
+    url: https://github.com/chkndrp
+release:
+  assetPattern: "magisk-swapspace-*.zip"
