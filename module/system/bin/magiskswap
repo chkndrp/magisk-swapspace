@@ -26,12 +26,6 @@ OPTIONALVALUE="$3";
 # shellcheck disable=SC1091
 . "$MODPATH/common.sh";
 
-# Abort - Print message and exit
-abort(){ 
-    cprint "$1"
-    exit 1
-}
-
 # Check if a value is a valid positive integer.
 is_integer() {
     [ -n "$1" ] && echo "$1" | grep -q -E '^[0-9]+$'
@@ -67,7 +61,7 @@ validate_swap_size() {
 # Function to check available space in gigabytes
 checkFreeSpace() {
   REQUIRED_SPACE="$1"
-  AVAILABLE_SPACE=$(df -h /data | awk 'NR==2 { sub(/[^0-9.]+$/,"",$4); print int($4) }')
+  AVAILABLE_SPACE="$(get_available_space_gb)" || abort "cannot determine available space"
 
   # Check if required space is greater than available space
   if [ "$REQUIRED_SPACE" -gt "$AVAILABLE_SPACE" ]; 
@@ -87,7 +81,7 @@ createSwapSpace(){
             unset PRIORITY
             modifyProp SWAP-PRIORITY false
         else
-            cprint "swap will have ($PRIORITY) priority"
+            msg "swap will have ($PRIORITY) priority"
             modifyProp SWAP-PRIORITY "$PRIORITY"
             PRIORITY="-p $PRIORITY"
     fi
@@ -105,12 +99,12 @@ createSwapSpace(){
             # 1 Gigabyte = 1,048,576 Kilobytes
             SIZE_KB=$((SIZE * 1048576));
 
-            cprint "creating $SIZE GB swapfile"
+            msg "creating $SIZE GB swapfile"
             checkFreeSpace "$SIZE"
 
             if [ -f "$SWAPFILE" ];
                 then
-                    cprint "swap-off and delete existing swapfile"
+                    msg "swap-off and delete existing swapfile"
                     swapoff "$SWAPFILE"
                     rm -f "$SWAPFILE" || abort "cannot remove swapfile!"
             fi
@@ -121,7 +115,7 @@ createSwapSpace(){
 
             dd if=/dev/zero of="$SWAPFILE" bs=1024 count="$SIZE_KB" 1>/dev/null
 
-            cprint "preparing swapfile"
+            msg "preparing swapfile"
             mkswap "$SWAPFILE" 1>/dev/null
 
             chmod 600 "$SWAPFILE"
@@ -129,18 +123,18 @@ createSwapSpace(){
     fi
 
     # Use the toybox version of the "swapon" applet as it has the priority switch
-    cprint "mounting swapfile (It will take a while)"
+    msg "mounting swapfile (It will take a while)"
 
         # shellcheck disable=SC2086
         toybox swapon $PRIORITY $SWAPFILE
 
     modifyProp ENABLE-SWAP true
-    cprint "(mss) has been enabled"
+    msg "(mss) has been enabled"
 }
 
 case $COMMAND in
     "create")
-    # OPTIONALVALUE parameters
+        # OPTIONALVALUE parameters
         if [ -n "$OPTIONALVALUE" ]; 
             then validate_range "PRIORITY" "$OPTIONALVALUE" 0 32767 \
                 "PRIORITY parameter is not in range"
@@ -161,66 +155,66 @@ case $COMMAND in
     "remove")
         if [ "$VALUE" = "preserve" ];
             then
-                cprint "swap-off, but preserve the swapfile"
+                msg "swap-off, but preserve the swapfile"
                 swapoff "$SWAPFILE"
             else
-                cprint "swap-off, and remove swapfile"
+                msg "swap-off, and remove swapfile"
                 swapoff "$SWAPFILE"
                 rm -f "$SWAPFILE" || abort "cannot remove swapfile!"
         fi
 
         modifyProp ENABLE-SWAP false
         modifyProp SWAP-PRIORITY false
-        cprint "(mss) has been disabled"
+        msg "(mss) has been disabled"
     ;;
 
     "status")
         if [ "$VALUE" = "swapon" ];
             then
-                cprint "performing a swap-on operation"
+                msg "performing a swap-on operation"
                 if toybox swapon "$SWAPFILE";
-                    then cprint "successfully performed a swap-on operation";
-                    else cprint "couldn't swap-on, maybe it's already mounted?";
+                    then msg "successfully performed a swap-on operation";
+                    else msg "couldn't swap-on, maybe it's already mounted?";
                 fi
-                cprint "(hint): temporarily swap-off using (\"magiskswap status swapoff\")"
+                msg "(hint): temporarily swap-off using (\"magiskswap status swapoff\")"
                 return
 
         elif [ "$VALUE" = "swapoff" ];
             then
-                cprint "performing a temporary swap-off operation"
+                msg "performing a temporary swap-off operation"
                 if toybox swapoff "$SWAPFILE";
-                    then cprint "successfully performed a temporary swap-off operation";
-                    else cprint "couldn't swap-off, maybe it's already dismounted?";
+                    then msg "successfully performed a temporary swap-off operation";
+                    else msg "couldn't swap-off, maybe it's already dismounted?";
                 fi
-                cprint "(hint): swap-on using (\"magiskswap status swapon\")"
+                msg "(hint): swap-on using (\"magiskswap status swapon\")"
                 return
         fi
 
         if [ "$(readProp ENABLE-SWAP)" = "true" ];
             then 
-                cprint "(mss) is enabled with with $(du -sh "$SWAPFILE" | awk '{ print $1 }')"
+                msg "(mss) is enabled with with $(get_swapfile_size)"
                 printf "\n%s\n" "$(cat /proc/swaps || return)"
             else 
-                cprint "(mss) is not configured/disabled"
+                msg "(mss) is not configured/disabled"
         fi
     ;;
 
     "swappiness")
         SWAPPINESS_BACKUP="$(readProp BACKUP-SWAP)"
-        CURRENT_SWAPPINESS="$(sysctl -n "$SWAPPINESS_SYSCTL_ENTRY")"
+        CURRENT_SWAPPINESS="$(get_swappiness)"
 
         if [ "$VALUE" = "show" ];
             then
                 if [ "$SWAPPINESS_BACKUP" ];
-                    then cprint "original/default VM swappiness: $SWAPPINESS_BACKUP"
+                    then msg "original/default VM swappiness: $SWAPPINESS_BACKUP"
                 fi
-                cprint "current VM swappiness: $CURRENT_SWAPPINESS"
+                msg "current VM swappiness: $CURRENT_SWAPPINESS"
             return
         elif [ "$VALUE" = "reset" ];
             then
                 if [ "$SWAPPINESS_BACKUP" ];
                     then
-                        cprint "swappiness has been set to the old value"
+                        msg "swappiness has been set to the old value"
                         setKernelTune "$SWAPPINESS_SYSCTL_ENTRY" "$SWAPPINESS_BACKUP"
 
                         # Delete Backup and the property itself
@@ -242,14 +236,14 @@ case $COMMAND in
 
                 if [ "$VALUE" -eq 0 ];
                     then
-                        cprint "WARNING: Setting swappiness to 0 stops swapping to disk completely"
-                        cprint "WARNING: Use this with caution, as OOM situations might occur"
+                        msg "WARNING: Setting swappiness to 0 stops swapping to disk completely"
+                        msg "WARNING: Use this with caution, as OOM situations might occur"
                 fi
 
                 # Backup first, so the value can be reset without needing a reboot
-                modifyProp "BACKUP-SWAP" "$(sysctl -n "$SWAPPINESS_SYSCTL_ENTRY")"
+                modifyProp "BACKUP-SWAP" "$(get_swappiness)"
                 
-                cprint "swappiness has been set to $VALUE"
+                msg "swappiness has been set to $VALUE"
                 setKernelTune "$SWAPPINESS_SYSCTL_ENTRY" "$VALUE"
                 modifyProp "SWAPPINESS" "$VALUE"
             else

@@ -18,8 +18,40 @@ export SWAPFILE="/data/adb/magisk-swapspace.swapfile"
 
 export SWAPPINESS_SYSCTL_ENTRY="vm.swappiness"
 
-cprint(){
-    printf "- magisk-swapspace: %s \n" "$1"
+# Just print a message 
+msg(){
+    printf '%s\n' "- magisk-swapspace: $1"
+}
+
+# Print a messsage and exit
+abort() {
+    msg "$1"
+    exit 1
+}
+
+# Get current swapfile size
+get_swapfile_size() {
+    du -sh "$SWAPFILE" | awk '{ print $1 }'
+}
+
+# Get current kernel swappiness
+get_swappiness() {
+    sysctl -n "$SWAPPINESS_SYSCTL_ENTRY"
+}
+
+# Get available space in gigabytes
+get_available_space_gb() {
+    DATA_SPACE="$(df -Pk /data)" || return 1
+
+    printf '%s\n' "$DATA_SPACE" | awk '
+        NR == 2 && NF >= 4 && $(NF-2) ~ /^[0-9]+$/ {
+            print int($(NF-2) / 1048576)
+            found = 1
+        }
+        END { 
+            if (!found) exit 1 
+        }
+    '
 }
 
 # Modify module properties
