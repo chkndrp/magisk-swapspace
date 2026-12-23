@@ -1,0 +1,100 @@
+name: Package and release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Prepare release package and notes
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          module_id="$(awk -F= '$1 == "id" { print $2 }' module/module.prop)"
+          version="$(awk -F= '$1 == "version" { print $2 }' module/module.prop)"
+
+          if [[ ! "$module_id" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]];
+            then
+              echo "Invalid or missing module ID in module.prop: $module_id" >&2
+              exit 1
+          fi
+
+          if [[ ! "$version" =~ ^v?[0-9]+([.][0-9]+)*$ ]];
+            then
+              echo "Invalid or missing version in module.prop: $version" >&2
+              exit 1
+          fi
+
+          changelog_version="${version#v}"
+          archive="${module_id}-${version}.zip"
+          archive_perma="${module_id}.zip"
+
+          python3 build.py
+
+          cp "build/$archive" "$RUNNER_TEMP/$archive"
+          cp "build/$archive_perma" "$RUNNER_TEMP/$archive_perma"
+
+          awk -v version="$changelog_version" '
+            /^#+[[:space:]]+/ {
+              if (found) exit
+              heading = $0
+              sub(/^#+[[:space:]]*/, "", heading)
+              if (heading == version) found = 1
+              next
+            }
+            found { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/changelog.md"
+
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/changelog.md"; then
+            echo "No changelog entries found for version $version" >&2
+            exit 1
+          fi
+
+          {
+            printf '##  Changelog:\n'
+            cat "$RUNNER_TEMP/changelog.md"
+            cat <<NOTES
+
+          ## Installation:
+          * [Download the module archive here](https://github.com/chkndrp/magisk-swapspace/releases/latest/download/${archive}). There is also a [mirror at SourceForge](https://sourceforge.net/projects/${module_id})
+          * Flash it in magisk app, or using command line
+
+          ## Download hint:
+          NOTES
+          printf '✅ `%s` ✅\n' "$archive"
+          cat <<'NOTES'
+          ❌ `xx source code.zip` ❌
+
+          ---
+
+          [![Donate](https://img.shields.io/badge/Donate-006400?logo=ko-fi&logoColor=white)](https://ko-fi.com/chkndrp) [![GitHub Releases](https://img.shields.io/github/downloads/chkndrp/magisk-swapspace/total?style=flat&logo=github&labelColor=black&color=black)](https://github.com/chkndrp/magisk-swapspace/releases) [![SourceForge Downloads](https://img.shields.io/sourceforge/dt/magisk-swapspace?style=flat&logo=sourceforge&labelColor=black&color=black)](https://sourceforge.net/projects/magisk-swapspace/files)
+
+          NOTES
+          } > "$RUNNER_TEMP/release-notes.md"
+
+          {
+            echo "version=$version"
+            echo "archive=$archive"
+            echo "permalink=$archive_perma"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.package.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ steps.package.outputs.version }}
+          body_path: ${{ runner.temp }}/release-notes.md
+          files: |
+            ${{ runner.temp }}/${{ steps.package.outputs.archive }}
+            ${{ runner.temp }}/${{ steps.package.outputs.permalink }}
+          make_latest: true
