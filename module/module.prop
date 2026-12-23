@@ -3,5 +3,5 @@ name=Magisk SwapSpace
 version=v2.4
 versionCode=24
 author=chkndrp
-description=Create a persistent swap space on android (magiskswap in terminal)
+description=Create a persistent swap space on android (use action, or magiskswap in terminal)
 updateJson=https://raw.githubusercontent.com/chkndrp/magisk-swapspace/master/update.json
