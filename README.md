@@ -1,18 +1,17 @@
 # magisk-swapspace
-
 This module allows for creating a persistent swap space on android 
 
 ## Installation:
-* [Download the module archive here](https://github.com/chkndrp/magisk-swapspace/releases/latest/download/magiskswapspace.zip)
-* Flash it in magisk app, or using command line
+- [Download the module archive here](https://github.com/chkndrp/magisk-swapspace/releases/latest/download/magiskswapspace.zip)
+- Flash it in magisk app, or using command line
 
 ## Action usage:
 This module can be controlled and monitored using the 'Action' button
-in your SuperUser manager.
+in your superuser manager.
 
 The controls are simple:
-  - Volume UP (+) button to select next element
-  - Volume DOWN (-) button to confirm
+  - Volume `UP` (+) button to select next element
+  - Volume `DOWN` (-) button to confirm
 
 ## Terminal usage:
 ```
