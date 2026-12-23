@@ -7,7 +7,7 @@
 
 require_new_ksu() {
   ui_print "**********************************"
-  ui_print " Please install KernelSU v0.9.4+! "
+  ui_print " Please install KernelSU v1.0.2+! "
   ui_print "**********************************"
   exit 1
 }
@@ -157,9 +157,9 @@ ui_print " "
 [ -z $MINAPI ] || { [ $API -lt $MINAPI ] && abort "! Your system API of $API is less than the minimum api of $MINAPI! Aborting!"; }
 [ -z $MAXAPI ] || { [ $API -gt $MAXAPI ] && abort "! Your system API of $API is greater than the maximum api of $MAXAPI! Aborting!"; }
 
-# Min KSU v0.9.4
+# Min KSU v1.0.2
 [ -z $KSU ] && KSU=false
-$KSU && { [ $KSU_VER_CODE -lt 11838 ] && require_new_ksu; }
+$KSU && { [ $KSU_VER_CODE -lt 11986 ] && require_new_ksu; }
 # APatch is fork of KSU, treat same
 [ -z $APATCH ] && APATCH=false
 [ "$APATCH" == "true" ] && KSU=true

@@ -40,5 +40,5 @@ swappiness <0-200> [show] [reset]
 - Using on-disk `swap` on flash chips is **not recomended** and could result in highly reduced lifespan.
 
 ## Requirements
-- Magisk 27.O+ 
-- KernelSU v0.9.4+
+- Magisk 28.O+ 
+- KernelSU v1.0.2+ or other equivalent

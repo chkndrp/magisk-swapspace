@@ -1,14 +1,14 @@
 {
     "root": {
-        "kernelsu": ">= 0.9.4",
-        "magisk": ">= 27.0"
+        "kernelsu": ">= 1.0.2",
+        "magisk": ">= 28.0"
     },
     "manager": {
         "kernelsu": {
-            "min": 11838
+            "min": 11986
         },
         "magisk": {
-            "min": 27000
+            "min": 28000
         }
     },
     "license": "GPL-2.0-only",
