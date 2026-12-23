@@ -19,7 +19,7 @@
 # shellcheck disable=SC1091
 . "$MODPATH/common.sh"
 
-MODULE_VERSION="$(sed -n 's/^version=//p' "$MODPATH/module.prop")" 
+MODULE_VERSION="$(get_module_version)"
 if [ -z "$MODULE_VERSION" ]; 
     then abort "module version is missing"
 fi
@@ -549,7 +549,7 @@ menu_swappiness() {
 
 while true
     do
-        select_menu "magisk-swapspace action $MODULE_VERSION" "$(get_summary_line)" \
+        select_menu "magisk-swapspace $MODULE_VERSION action" "$(get_summary_line)" \
             "Check module and swap status" \
             "Create or enable swapspace" \
             "Remove or disable swapspace" \

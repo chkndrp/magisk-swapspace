@@ -248,9 +248,14 @@ case $COMMAND in
         fi
     ;;
     *)
+        MODULE_VERSION="$(get_module_version)"
+        if [ -z "$MODULE_VERSION" ]; 
+            then abort "module version is missing";
+        fi
+
         cat << EOT
 
-magisk-swapspace by chkndrp ⓒ GPL-2.0-only
+magisk-swapspace $MODULE_VERSION by chkndrp
 usage: magiskswap <COMMAND> <VALUE> [OPTIONAL]
 
 create <size: GB> [priority] [preserve]

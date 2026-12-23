@@ -16,7 +16,7 @@ The controls are simple:
 
 ## Terminal usage:
 ```
-magisk-swapspace by chkndrp ⓒ GPL-2.0-only
+magisk-swapspace <version> by chkndrp
 usage: magiskswap <COMMAND> <VALUE> [OPTIONAL]
 
 create <size: GB> [priority] [preserve]

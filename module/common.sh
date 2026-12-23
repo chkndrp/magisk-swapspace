@@ -29,6 +29,11 @@ abort() {
     exit 1
 }
 
+# Get current module version from module.prop
+get_module_version() {
+    sed -n 's/^version=//p' "$MODPATH/module.prop"
+}
+
 # Get current swapfile size
 get_swapfile_size() {
     du -sh "$SWAPFILE" | awk '{ print $1 }'
