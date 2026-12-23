@@ -1,9 +1,19 @@
 # magisk-swapspace
 This module allows for creating a persistent swap space on android 
 
+## Why?
+This can be used as a last resort on extremely low-RAM devices to help reduce 
+aggressive app killing, or as a fallback on devices with sufficient RAM.
+
+It is generally not recommended to use this solely without zRAM, or to give the 
+swapfile a higher priority than zRAM, as doing so will extremely reduce the lifespan 
+of your device's flash chip ⚠️
+
 ## Installation:
 - [Download the module archive here](https://github.com/chkndrp/magisk-swapspace/releases/latest/download/magiskswapspace.zip)
-- Flash it in magisk app, or using command line
+- Flash it in Magisk app, or use command line
+
+[![GitHub Releases](https://img.shields.io/github/downloads/chkndrp/magisk-swapspace/total?style=flat&logo=github&labelColor=black&color=black)](https://github.com/chkndrp/magisk-swapspace/releases) [![SourceForge Downloads](https://img.shields.io/sourceforge/dt/magisk-swapspace?style=flat&logo=sourceforge&labelColor=black&color=black)](https://sourceforge.net/projects/magisk-swapspace/files)
 
 ## Action usage:
 This module can be controlled and monitored using the 'Action' button
@@ -35,8 +45,16 @@ swappiness <0-200> [show] [reset]
 () These commands are presistent across reboots ()
 ```
 
-## ⚠️ Warning ⚠️
-- Using on-disk `swap` on flash chips is **not recomended** and could result in highly reduced lifespan.
+## How do i build this from source?
+Just run the build script at the root of the repo. The minimum requirement for this is `~python3.10`:
+
+```shell
+python build.py
+```
+```shell
+# Created /home/user/module/build/magisk-swapspace-x.x.x.zip
+# Created /home/user/module/build/magisk-swapspace.zip (for permalink purposes)
+```
 
 ## Requirements
 - Magisk 28.O+ 
