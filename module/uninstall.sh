@@ -1,3 +1,6 @@
+rm -f /data/adb/magisk-swapspace.swapfile
+rm -f /data/adb/magisk-swapspace.prop
+
 # Don't modify anything after this
 if [ -f "$INFO" ]; 
   then

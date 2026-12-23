@@ -23,6 +23,35 @@ done
 # Import common functions from file
 . "$MODPATH/common.sh"
 
+# We migrated to different swap/prop paths
+migrate_legacy_file() {
+    if [ ! -f "$1" ];
+      then return 0
+    fi
+
+    if [ -e "$2" ];
+      then
+        if ! rm -f "$1";
+          then return 1
+        fi
+        return 0
+    fi
+
+    if ! mv -n "$1" "$2" || [ -e "$1" ];
+      then
+        rm -f "$1"
+        return 1
+    fi
+}
+
+if ! migrate_legacy_file "$MODPATH/swap" "$SWAPFILE";
+  then exit 1
+fi
+
+if ! migrate_legacy_file "$MODPATH/swap.prop" "$SWAPPROP";
+  then exit 1
+fi
+
 SWAPPINESS_PROP="$(readProp SWAPPINESS)"
 ENABLE_SWAP_PROP="$(readProp ENABLE-SWAP)"
 

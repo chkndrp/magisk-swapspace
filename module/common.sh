@@ -13,8 +13,8 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program; if not, see <https://www.gnu.org/licenses/>.
 
-export SWAPPROP="$MODPATH/swap.prop"
-export SWAPFILE="$MODPATH/swap"
+export SWAPPROP="/data/adb/magisk-swapspace.prop"
+export SWAPFILE="/data/adb/magisk-swapspace.swapfile"
 
 export SWAPPINESS_SYSCTL_ENTRY="vm.swappiness"
 
