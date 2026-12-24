@@ -16,7 +16,6 @@
 #  with this program; if not, see <https://www.gnu.org/licenses/>.
 
 # Import common functions from file
-# shellcheck disable=SC1091
 . "$MODPATH/common.sh"
 
 MODULE_VERSION="$(get_module_version)"

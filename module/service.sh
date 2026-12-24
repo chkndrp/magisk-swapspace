@@ -73,6 +73,5 @@ if [[ $ENABLE_SWAP_PROP == "true" ]];
           unset PRIORITY
     fi
 
-    # shellcheck disable=SC2086
     toybox swapon $PRIORITY $SWAPFILE
 fi

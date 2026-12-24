@@ -20,7 +20,6 @@ VALUE="$2";
 OPTIONALVALUE="$3";
 
 # Import common functions from file
-# shellcheck disable=SC1091
 . "$MODPATH/common.sh";
 
 # Run the f2fs helper matching the device's abi
@@ -197,7 +196,6 @@ createSwapSpace(){
     msg "mounting swapfile (It will take a while)"
 
     # Use the toybox version of the "swapon" applet as it has the priority switch
-    # shellcheck disable=SC2086
     if ! toybox swapon $PRIORITY $SWAPFILE;
         then abort "cannot enable swapfile"
     fi
