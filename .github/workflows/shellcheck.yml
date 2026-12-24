@@ -1,0 +1,32 @@
+name: ShellCheck
+
+on:
+  push:
+    paths:
+      - "**.sh"
+      - "module/system/bin/magiskswap"
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shellcheck:
+    name: Lint shell scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run ShellCheck
+        uses: ludeeus/action-shellcheck@2.0.0
+        with:
+          additional_files: "magiskswap"
+          ignore_names: "customize.sh functions.sh"
+          scandir: "./module"
+          version: "v0.11.0"
