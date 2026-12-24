@@ -17,8 +17,12 @@
 #  You should have received a copy of the GNU General Public License along
 #  with this program; if not, see <https://www.gnu.org/licenses/>.
 
+import argparse
+import os
+import platform
 import re
 import shutil
+import subprocess
 import tempfile
 import zipfile
 
@@ -26,6 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 MODULE_DIR = ROOT / "module"
+HELPER_DIR = ROOT / "helper"
 PACKAGE_FILES = ("LICENSE", "README.md", "CHANGELOG.md", "update.json")
 
 MODULE_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
@@ -57,10 +62,74 @@ def read_module_metadata() -> tuple[str, str]:
     return module_ids[0], versions[0]
 
 
+def ndk_bin_directory(ndk: Path) -> Path | None:
+    """Returns the Linux NDK toolchain bin directory, if present."""
+
+    bin_dir = ndk / "toolchains" / "llvm" / "prebuilt" / "linux-x86_64" / "bin"
+    if (bin_dir / "clang").is_file():
+        return bin_dir
+    return None
+
+
+def find_ndk(requested_ndk: str | None) -> Path:
+    """Finds the explicitly configured Android NDK."""
+
+    if platform.system() != "Linux":
+        raise RuntimeError("Building the module requires Linux")
+
+    ndk_path = (
+        requested_ndk or os.environ.get("ANDROID_NDK_HOME")
+        or os.environ.get("ANDROID_NDK_ROOT")
+    )
+    if not ndk_path:
+        raise ValueError("Set ANDROID_NDK_HOME or pass --ndk /path/to/android-ndk")
+
+    ndk = Path(ndk_path).expanduser().resolve()
+    if not ndk_bin_directory(ndk):
+        raise FileNotFoundError(f"Android NDK compiler not found under {ndk}")
+
+    return ndk
+
+
+def build_helpers(ndk: Path, destination: Path, api: int | None = None) -> None:
+    """Builds native helpers into the package staging directory."""
+
+    command = [
+        "make",
+        "-C", str(HELPER_DIR),
+        f"NDK_ROOT={ndk}",
+        f"OUT_DIR={destination}"
+    ]
+
+    if api is not None:
+        command.append(f"ANDROID_API={api}")
+
+    subprocess.run(command, check=True)
+
+
 def main() -> None:
     """Builds a zip archive of the module directory."""
 
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "-n", "--ndk",
+        help="Android NDK root. If not set, ANDROID_NDK_HOME env variable is required",
+    )
+    parser.add_argument(
+        "-a", "--api",
+        type=int,
+        default=os.environ.get("ANDROID_API"),
+        help="Android target API level. If not set, ANDROID_API env variable is required",
+    )
+    arguments = parser.parse_args()
+
+    if arguments.api is None:
+        parser.error("set --api or ANDROID_API environment variable")
+    if arguments.api <= 0:
+        parser.error("--api must be a positive integer")
+
     module_id, version = read_module_metadata()
+    ndk = find_ndk(arguments.ndk)
 
     required_files = [ROOT / name for name in PACKAGE_FILES]
     missing_files = [path for path in required_files if not path.is_file()]
@@ -89,6 +158,8 @@ def main() -> None:
         for source in required_files:
             shutil.copy2(source, temp_dir / source.name)
 
+        build_helpers(ndk, temp_dir / "helper", arguments.api)
+
         with zipfile.ZipFile(archive_path,
             mode="w",
             compression=zipfile.ZIP_DEFLATED,
@@ -102,6 +173,7 @@ def main() -> None:
 
     shutil.copy2(archive_path, permalink_path)
 
+    print()
     print(f"Created {archive_path}")
     print(f"Created {permalink_path} (for permalink purposes)")
 

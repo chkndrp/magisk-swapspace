@@ -2,6 +2,21 @@ name: Package and release
 
 on:
   workflow_dispatch:
+    inputs:
+      ndk_version:
+        description: Android NDK version (rev)
+        required: true
+        default: "30.0.16248370"
+        type: string
+      api_level:
+        description: Android target API level (24 for Android 7.0+)
+        required: true
+        type: string
+      build_only:
+        description: Build only (upload artifacts without creating a release)
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -9,11 +24,33 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: ${{ inputs.ndk_version }}
+      ANDROID_API: ${{ inputs.api_level }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Prepare release package and notes
+      - name: Install Android NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$NDK_VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+(-[A-Za-z0-9.]+)?$ ]]; 
+            then
+              echo "Invalid Android NDK version: $NDK_VERSION" >&2
+              exit 1
+          fi
+
+          if [[ ! "$ANDROID_API" =~ ^0*[1-9][0-9]*$ ]]; 
+            then
+              echo "Invalid Android API level: $ANDROID_API" >&2
+              exit 1
+          fi
+
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            --sdk_root="$ANDROID_HOME" --install "ndk;$NDK_VERSION" < /dev/null
+
+      - name: Build package
         id: package
         shell: bash
         run: |
@@ -34,15 +71,42 @@ jobs:
               exit 1
           fi
 
-          changelog_version="${version#v}"
           archive="${module_id}-${version}.zip"
           archive_perma="${module_id}.zip"
 
-          python3 build.py
+          python3 build.py --ndk "$ANDROID_HOME/ndk/$NDK_VERSION" --api "$ANDROID_API"
 
           cp "build/$archive" "$RUNNER_TEMP/$archive"
           cp "build/$archive_perma" "$RUNNER_TEMP/$archive_perma"
 
+          {
+            echo "module_id=$module_id"
+            echo "version=$version"
+            echo "archive=$archive"
+            echo "permalink=$archive_perma"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload build artifacts
+        if: ${{ inputs.build_only }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: module-packages
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/${{ steps.package.outputs.archive }}
+            ${{ runner.temp }}/${{ steps.package.outputs.permalink }}
+
+      - name: Prepare release notes
+        if: ${{ !inputs.build_only }}
+        shell: bash
+        env:
+          MODULE_ID: ${{ steps.package.outputs.module_id }}
+          MODULE_VERSION: ${{ steps.package.outputs.version }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+        run: |
+          set -euo pipefail
+
+          changelog_version="${MODULE_VERSION#v}"
           awk -v version="$changelog_version" '
             /^#+[[:space:]]+/ {
               if (found) exit
@@ -54,9 +118,10 @@ jobs:
             found { print }
           ' CHANGELOG.md > "$RUNNER_TEMP/changelog.md"
 
-          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/changelog.md"; then
-            echo "No changelog entries found for version $version" >&2
-            exit 1
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/changelog.md"; 
+            then
+              echo "No changelog entries found for version $MODULE_VERSION" >&2
+              exit 1
           fi
 
           {
@@ -65,12 +130,12 @@ jobs:
             cat <<NOTES
 
           ## Installation:
-          * [Download the module archive here](https://github.com/chkndrp/magisk-swapspace/releases/latest/download/${archive}). There is also a [mirror at SourceForge](https://sourceforge.net/projects/${module_id})
+          * [Download the module archive here](https://github.com/chkndrp/magisk-swapspace/releases/latest/download/${ARCHIVE}). There is also a [mirror at SourceForge](https://sourceforge.net/projects/${MODULE_ID})
           * Flash it in magisk app, or using command line
 
           ## Download hint:
           NOTES
-          printf '✅ `%s` ✅\n' "$archive"
+          printf '✅ `%s` ✅\n' "$ARCHIVE"
           cat <<'NOTES'
           ❌ `xx source code.zip` ❌
 
@@ -81,13 +146,8 @@ jobs:
           NOTES
           } > "$RUNNER_TEMP/release-notes.md"
 
-          {
-            echo "version=$version"
-            echo "archive=$archive"
-            echo "permalink=$archive_perma"
-          } >> "$GITHUB_OUTPUT"
-
       - name: Create GitHub release
+        if: ${{ !inputs.build_only }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.package.outputs.version }}

@@ -3,7 +3,7 @@ This module allows for creating a persistent swap space on android
 
 ## Why?
 This can be used as a last resort on extremely low-RAM devices to help reduce 
-aggressive app killing, or as a fallback on devices with sufficient RAM.
+aggressive app killing, or as a fallback on devices with sufficient RAM (on devices without implemented writeback)
 
 It is generally not recommended to use this solely without zRAM, or to give the 
 swapfile a higher priority than zRAM, as doing so will extremely reduce the lifespan 
@@ -45,16 +45,26 @@ swappiness <0-200> [show] [reset]
 () These commands are presistent across reboots ()
 ```
 
-## How do i build this from source?
-Just run the build script at the root of the repo. The minimum requirement for this is `~python3.10`:
+## How do I build this from source?
+The build requires Linux x86-64, Python 3.10+, `make`, and the [Android NDK](https://developer.android.com/ndk/downloads) (preferably `r30`).
+
+This is because this project contains native code that's required for 
+optimal swapfile performance on F2FS (`F2FS_IOC_SET_PIN_FILE` and disabling compression,
+which shell commands just cannot do).
 
 ```shell
-python build.py
+ANDROID_NDK_HOME=/path/to/android-ndk python3 build.py --api 24
 ```
 ```shell
+# make: Entering directory '/home/user/module/build/helper'
+# ... (imagine 'make' output here)
+# make: Leaving directory '/home/user/module/build/helper'
+# 
 # Created /home/user/module/build/magisk-swapspace-x.x.x.zip
 # Created /home/user/module/build/magisk-swapspace.zip (for permalink purposes)
 ```
+
+You can also fork this project and just run the workflow to build
 
 ## Requirements
 - Magisk 28.O+ 

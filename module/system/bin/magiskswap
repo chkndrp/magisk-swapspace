@@ -23,6 +23,53 @@ OPTIONALVALUE="$3";
 # shellcheck disable=SC1091
 . "$MODPATH/common.sh";
 
+# Run the f2fs helper matching the device's abi
+prepare_f2fs_swap() (
+    HELPER_ABI=""
+    ABI="$(getprop ro.product.cpu.abi 2>/dev/null)"
+    case "$ABI" in
+        arm64-v8a) HELPER_ABI="arm64" ;;
+        armeabi-v7a|armeabi) HELPER_ABI="arm" ;;
+        x86_64) HELPER_ABI="x86_64" ;;
+        x86) HELPER_ABI="x86" ;;
+        *)
+            MACHINE="$(uname -m 2>/dev/null)"
+            case "$MACHINE" in
+                aarch64|arm64) HELPER_ABI="arm64" ;;
+                armv*|arm) HELPER_ABI="arm" ;;
+                x86_64|amd64) HELPER_ABI="x86_64" ;;
+                i?86|x86) HELPER_ABI="x86" ;;
+                *) HELPER_ABI="" ;;
+            esac
+        ;;
+    esac
+
+    F2FS_HELPER="$MODPATH/helper/f2fs-prep-$HELPER_ABI"
+    if [ -z "$HELPER_ABI" ] || [ ! -x "$F2FS_HELPER" ]; 
+        then
+            msg "WARNING: no compatible F2FS helper, swap may be unsafe"
+            return 0
+    fi
+
+    if "$F2FS_HELPER" "$@"; 
+        then return 0
+        else HELPER_STATUS=$?
+    fi
+
+    # The helper reserves 1 for loader errors and uses 3 for unsupported operations.
+    case "$HELPER_STATUS" in
+        1|126|127)
+            msg "WARNING: cannot run F2FS helper; swap may be unsafe"
+            return 0
+        ;;
+        3)
+            msg "WARNING: F2FS preparation unsupported; swap may be unsafe"
+            return 0
+        ;;
+        *) return "$HELPER_STATUS" ;;
+    esac
+)
+
 # Check if a value is a valid positive integer.
 is_integer() {
     [ -n "$1" ] && echo "$1" | grep -q -E '^[0-9]+$'
@@ -72,6 +119,13 @@ createSwapSpace(){
     SIZE="$1";
     PRIORITY="$2";
 
+    DATA_FS="$(toybox stat -f -c %t /data)"
+    case "$DATA_FS" in
+        f2f52010|fffffffff2f52010) DATA_IS_F2FS=true ;;
+        ''|*[!0-9a-fA-F]*) abort "invalid /data filesystem type: $DATA_FS" ;;
+        *) DATA_IS_F2FS=false ;;
+    esac
+
     # If priority parameter is specified, use it when swapping-on
     if [ -z "$PRIORITY" ];
         then
@@ -110,20 +164,43 @@ createSwapSpace(){
                 then abort "Swap file size calculation error. Size is too small."; 
             fi
 
-            dd if=/dev/zero of="$SWAPFILE" bs=1024 count="$SIZE_KB" 1>/dev/null
+            : > "$SWAPFILE" || abort "cannot create swapfile"
+            if [ "$DATA_IS_F2FS" = true ] && ! prepare_f2fs_swap "$SWAPFILE" "$SIZE_KB";
+                then
+                    rm -f "$SWAPFILE"
+                    abort "cannot prepare swapfile for F2FS"
+            fi
+
+            # Keep f2fs's pinned allocation intact while zeroing the file
+            if ! dd if=/dev/zero of="$SWAPFILE" bs=1024 count="$SIZE_KB" conv=notrunc 1>/dev/null;
+                then
+                    rm -f "$SWAPFILE"
+                    abort "cannot allocate swapfile"
+            fi
 
             msg "preparing swapfile"
-            mkswap "$SWAPFILE" 1>/dev/null
+            if ! mkswap "$SWAPFILE" 1>/dev/null;
+                then
+                    rm -f "$SWAPFILE"
+                    abort "cannot initialize swapfile"
+            fi
 
             chmod 600 "$SWAPFILE"
             chown root:root "$SWAPFILE"
     fi
 
-    # Use the toybox version of the "swapon" applet as it has the priority switch
+    if [ "$SIZE" = "preserve" ] && [ "$DATA_IS_F2FS" = true ] &&
+        ! prepare_f2fs_swap "$SWAPFILE";
+        then abort "cannot prepare existing swapfile for F2FS"
+    fi
+
     msg "mounting swapfile (It will take a while)"
 
-        # shellcheck disable=SC2086
-        toybox swapon $PRIORITY $SWAPFILE
+    # Use the toybox version of the "swapon" applet as it has the priority switch
+    # shellcheck disable=SC2086
+    if ! toybox swapon $PRIORITY $SWAPFILE;
+        then abort "cannot enable swapfile"
+    fi
 
     modifyProp ENABLE-SWAP true
     msg "(mss) has been enabled"
@@ -139,11 +216,11 @@ case $COMMAND in
 
         # VALUE parameters
         if [ "$VALUE" = "preserve" ];
-            then createSwapSpace "preserve" "$OPTIONALVALUE" 2>/dev/null
+            then createSwapSpace "preserve" "$OPTIONALVALUE"
         elif [ -n "$VALUE" ];
             then 
                 validate_swap_size "$VALUE"
-                createSwapSpace "$VALUE" "$OPTIONALVALUE" 2>/dev/null
+                createSwapSpace "$VALUE" "$OPTIONALVALUE"
         else 
             abort "VALUE parameter is missing, or not in range (1-1024)"
         fi
