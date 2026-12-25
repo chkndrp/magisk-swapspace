@@ -5,6 +5,8 @@ on:
     paths:
       - "**.sh"
       - "module/system/bin/magiskswap"
+      - ".shellcheckrc"
+      - '.github/workflows/shellcheck.yml'
   pull_request:
 
 permissions:
