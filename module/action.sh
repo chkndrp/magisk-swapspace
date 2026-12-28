@@ -18,16 +18,19 @@
 # Import common functions from file
 . "$MODPATH/common.sh"
 
-MODULE_VERSION="$(get_module_version)"
 MAGISKSWAP="$MODPATH/system/bin/magiskswap"
-if [ ! -f "$MAGISKSWAP" ]; 
-    then abort "'magiskswap' script not found at $MAGISKSWAP!"
+MISSING=""
+
+for cmd in awk cat df du getevent grep head sed sh sysctl $MAGISKSWAP; 
+    do command -v "$cmd" >/dev/null 2>&1 || MISSING="$MISSING $cmd"
+done
+
+if [ -n "$MISSING" ]; 
+    then abort "required command(s) missing: $MISSING!"
 fi
 
+MODULE_VERSION="$(get_module_version)"
 GETEVENT="$(command -v getevent 2>/dev/null)" 
-if [ -z "$GETEVENT" ];
-    then abort "'getevent' command not found, navigation won't work!"
-fi
 
 
 # Doesn't actually clear the screen, it just moves the cursor (crazy)
@@ -290,7 +293,7 @@ print_swaps_report() {
     fi
 
     printf '\n========================================\n %s \n========================================\n'\
-        'Swapspace Status & /proc/swaps'
+        'Swapspace status & /proc/swaps'
 
     for PROP in ENABLE-SWAP SWAP-PRIORITY; 
         do

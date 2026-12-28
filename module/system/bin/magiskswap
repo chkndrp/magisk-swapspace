@@ -22,6 +22,16 @@ OPTIONALVALUE="$3";
 # Import common functions from file
 . "$MODPATH/common.sh";
 
+MISSING=""
+for cmd in awk cat chmod chown dd df du grep head mkswap sed swapoff sysctl touch toybox; 
+    do command -v "$cmd" >/dev/null 2>&1 || MISSING="$MISSING $cmd"
+done
+
+if [ -n "$MISSING" ]; 
+    then abort "required command(s) missing: $MISSING!"
+fi
+
+
 # Run the f2fs helper matching the device's abi
 prepare_f2fs_swap() (
     HELPER_ABI=""
