@@ -250,21 +250,32 @@ print_swap_entries() {
 
     awk '
         function size(kib) {
-            if (kib >= 1073741824) return sprintf("%.2f TiB", kib / 1073741824)
-            if (kib >= 1048576) return sprintf("%.2f GiB", kib / 1048576)
-            if (kib >= 1024) return sprintf("%.2f MiB", kib / 1024)
+            if (kib >= 1073741824) {
+                return sprintf("%.2f TiB", kib / 1073741824)
+            }
+            if (kib >= 1048576) {
+                return sprintf("%.2f GiB", kib / 1048576)
+            }
+            if (kib >= 1024) {
+                return sprintf("%.2f MiB", kib / 1024)
+            }
             return sprintf("%.0f KiB", kib)
         }
 
         NR > 1 {
             count++
             printf " [%d] %s\n     Type: %s | Priority: %s\n", count, $1, $2, $5
-            if ($3 > 0) printf "     Used: %s / %s (%.1f%%)\n", size($4), size($3), 100 * $4 / $3
-            else printf "     Used: %s / %s\n", size($4), size($3)
+            if ($3 > 0) {
+                printf "     Used: %s / %s (%.1f%%)\n", size($4), size($3), 100 * $4 / $3
+            } else {
+                printf "     Used: %s / %s\n", size($4), size($3)
+            }
         }
 
-        END { 
-            if (NR && !count) print " No active swap devices." 
+        END {
+            if (NR && !count) {
+                print " No active swap devices"
+            }
         }
     ' "$1" || {
         msg "failed to read swap entries from $1!"
