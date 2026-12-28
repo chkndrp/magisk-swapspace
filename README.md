@@ -69,3 +69,4 @@ You can also fork this project and just run the workflow to build
 ## Requirements
 - Magisk 28.O+ 
 - KernelSU v1.0.2+ or other equivalent
+- Android 7.0+

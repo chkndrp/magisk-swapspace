@@ -11,5 +11,7 @@ tags: [system, swap, swapspace, swapfile, swappiness]
 authors:
   - name: chkndrp
     url: https://github.com/chkndrp
+compatibility:
+  androidMinApi: 24
 release:
   assetPattern: "magisk-swapspace-*.zip"
