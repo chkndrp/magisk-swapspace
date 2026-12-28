@@ -17,7 +17,7 @@
 
 # Wait until /data is decrypted
 while [[ "$(getprop sys.boot_completed)" != "1" ]]; 
-    do sleep 5
+    do sleep 1
 done
 
 # Import common functions from file
