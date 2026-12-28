@@ -23,7 +23,7 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: ${{ inputs.ndk_version }}
@@ -132,7 +132,7 @@ jobs:
 
           ## Installation:
           * [Download the module archive here](https://github.com/chkndrp/magisk-swapspace/releases/latest/download/${ARCHIVE}). There is also a [mirror at SourceForge](https://sourceforge.net/projects/${MODULE_ID})
-          * Flash it in magisk app, or using command line
+          * Flash it with your superuser manager
 
           ## Download hint:
           NOTES
@@ -142,7 +142,7 @@ jobs:
 
           ---
 
-          [![Donate](https://img.shields.io/badge/Donate-006400?logo=ko-fi&logoColor=white)](https://ko-fi.com/chkndrp) [![GitHub Releases](https://img.shields.io/github/downloads/chkndrp/magisk-swapspace/total?style=flat&logo=github&labelColor=black&color=black)](https://github.com/chkndrp/magisk-swapspace/releases) [![SourceForge Downloads](https://img.shields.io/sourceforge/dt/magisk-swapspace?style=flat&logo=sourceforge&labelColor=black&color=black)](https://sourceforge.net/projects/magisk-swapspace/files)
+          [![Donate](https://img.shields.io/badge/Donate-006400?logo=ko-fi&logoColor=white)](https://ko-fi.com/chkndrp) [![Workflow run](https://img.shields.io/badge/Workflow%20run-black?style=flat&logo=github&logoColor=white)](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) [![GitHub Releases](https://img.shields.io/github/downloads/chkndrp/magisk-swapspace/total?style=flat&logo=github&labelColor=black&color=black)](https://github.com/chkndrp/magisk-swapspace/releases) [![SourceForge Downloads](https://img.shields.io/sourceforge/dt/magisk-swapspace?style=flat&logo=sourceforge&labelColor=black&color=black)](https://sourceforge.net/projects/magisk-swapspace/files)
 
           NOTES
           } > "$RUNNER_TEMP/release-notes.md"
