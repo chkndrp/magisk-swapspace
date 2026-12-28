@@ -461,9 +461,9 @@ menu_remove() {
             return 0
     fi
 
-    select_menu "Delete or disable swapfile" "$(get_summary_line)" \
+    select_menu "Remove or disable swapfile" "$(get_summary_line)" \
         "Disable swapfile" \
-        "Delete swapfile" \
+        "Remove swapfile" \
         "Back"
 
     case "$MENU_CHOICE" in
@@ -474,7 +474,7 @@ menu_remove() {
             run_and_pause remove preserve
             ;;
         2)
-            if ! confirm "Confirm deleting swapfile" "Swapfile ($SWAPFILE) will be deleted" "Confirm"
+            if ! confirm "Confirm removing swapfile" "Swapfile ($SWAPFILE) will be removed" "Confirm"
                 then return 0
             fi
             run_and_pause remove
