@@ -109,7 +109,7 @@ jobs:
 
           changelog_version="${MODULE_VERSION#v}"
           awk -v version="$changelog_version" '
-            /^#+[[:space:]]+/ {
+            /^##[[:space:]]+/ {
               if (found) exit
               heading = $0
               sub(/^#+[[:space:]]*/, "", heading)

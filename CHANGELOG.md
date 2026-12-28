@@ -1,3 +1,14 @@
+## 3.0
+##### ⚠️ This version is deprecating older superuser managers (Magisk: 27) (KSU: 1.0.1) and requires Android 7.0+ ⚠️
+- Add Action button menu for management
+- Add native F2FS helper for disabling compression and pinning swapfiles
+- Improve swapfile creation and module path detection
+- Improve and refactor scripts
+- Fix `update.json` having old links
+- Fix MMRL's `repo.json` and add more fields, add `module.yaml`
+- Move swapfile/props to `/data/adb`, add migration logic
+- Change the license from GPLv3 to GPLv2 (because of MMT-E)
+
 ## 2.4
 - A small refactor of the logic
 - Fixed KernelSU OverlayFS "insufficient space (0 GB available)" errors
@@ -13,7 +24,7 @@
 - Use better way of checking if boot completed
 - Sped up the installation a bit
 - Future-proof for newer magisk versions
-- Add support for MMRL repo.json
+- Add support for MMRL `repo.json`
 
 ## 2.1
 - Fix some unexpected behaviour with the free space check

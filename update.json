@@ -1,6 +1,6 @@
 {
-    "version": "v2.4",
-    "versionCode": 24,
-    "zipUrl": "https://github.com/chkndrp/magisk-swapspace/releases/latest/download/magiskswapspace.zip",
+    "version": "3.0",
+    "versionCode": 30,
+    "zipUrl": "https://github.com/chkndrp/magisk-swapspace/releases/latest/download/magisk-swapspace.zip",
     "changelog": "https://raw.githubusercontent.com/chkndrp/magisk-swapspace/master/CHANGELOG.md"
 }

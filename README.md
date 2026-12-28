@@ -10,7 +10,7 @@ swapfile a higher priority than zRAM, as doing so will extremely reduce the life
 of your device's flash chip ⚠️
 
 ## Installation:
-- [Download the module archive here](https://github.com/chkndrp/magisk-swapspace/releases/latest/download/magiskswapspace.zip)
+- [Download the module archive here](https://github.com/chkndrp/magisk-swapspace/releases/latest/download/magisk-swapspace.zip)
 - Flash it in Magisk app, or use command line
 
 [![GitHub Releases](https://img.shields.io/github/downloads/chkndrp/magisk-swapspace/total?style=flat&logo=github&labelColor=black&color=black)](https://github.com/chkndrp/magisk-swapspace/releases) [![SourceForge Downloads](https://img.shields.io/sourceforge/dt/magisk-swapspace?style=flat&logo=sourceforge&labelColor=black&color=black)](https://sourceforge.net/projects/magisk-swapspace/files)
