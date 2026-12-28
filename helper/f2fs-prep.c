@@ -43,7 +43,7 @@ static int report_error(const char *operation, const char *path)
 {
 	int saved_errno = errno;
 
-	fprintf(stderr, "f2fs-prep: %s failed for %s: %s\n",
+	fprintf(stderr, "f2fs-prep: %s failed for %s: %s!\n",
 		operation, path, strerror(saved_errno));
 
 	return PREP_ERROR;
@@ -65,8 +65,10 @@ static int prepare_file(const char *path, uint64_t size_bytes)
 {
 	struct statfs filesystem;
 	struct stat file;
+
 	uint32_t flags;
 	uint32_t pin = 1;
+
 	int fd = open(path, O_RDWR | O_CLOEXEC | O_NOFOLLOW);
 	int result;
 
@@ -79,7 +81,7 @@ static int prepare_file(const char *path, uint64_t size_bytes)
 	}
 
 	if (size_bytes && file.st_size != 0) {
-		fprintf(stderr, "f2fs-prep: %s is not empty\n", path);
+		fprintf(stderr, "f2fs-prep: %s is not empty!\n", path);
 		result = PREP_ERROR;
 		goto out;
 	}
@@ -117,7 +119,7 @@ static int prepare_file(const char *path, uint64_t size_bytes)
 		if (result == PREP_UNSUPPORTED) {
 			pin = 0;
 			if (ioctl(fd, F2FS_IOC_SET_PIN_FILE, &pin) == -1)
-				result = report_error("unpinning after failed fallocate", path);
+				result = report_error("unpinning after failed fallocate!", path);
 		}
 		goto out;
 	}
@@ -146,7 +148,7 @@ int main(int argc, char **argv)
 		size_kb = strtoull(argv[2], &end, 10);
 		if (argv[2][0] < '0' || argv[2][0] > '9' || *end != '\0' ||
 		    errno == ERANGE || size_kb == 0 || size_kb > INT64_MAX / 1024) {
-				fprintf(stderr, "f2fs-prep: invalid size in KiB: %s\n", argv[2]);
+				fprintf(stderr, "f2fs-prep: invalid size in KiB: %s!\n", argv[2]);
 				return 2;
 		}
 
