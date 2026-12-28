@@ -351,9 +351,6 @@ pick_priority() {
             if ! pick_step_number "Custom Priority (hundreds)" 0 0 32767 100 ""
                 then return 1
             fi
-            if ! pick_step_number "Custom Priority (tens)" "$PICKED_VAL" 0 32767 10 ""
-                then return 1
-            fi
             if ! pick_step_number "Custom Priority (ones)" "$PICKED_VAL" 0 32767 1 "" 
                 then return 1
             fi
