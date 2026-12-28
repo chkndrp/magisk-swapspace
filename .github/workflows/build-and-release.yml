@@ -1,4 +1,4 @@
-name: Package and release
+name: Build (and optionally, release)
 
 on:
   workflow_dispatch:
@@ -9,11 +9,12 @@ on:
         default: "30.0.16248370"
         type: string
       api_level:
-        description: Android target API level (24 for Android 7.0+)
+        description: Android target API level
         required: true
+        default: "24"
         type: string
       build_only:
-        description: Build only (upload artifacts without creating a release)
+        description: Build only (upload artifacts without releasing)
         required: true
         default: false
         type: boolean
