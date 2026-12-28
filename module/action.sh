@@ -20,17 +20,17 @@
 
 MODULE_VERSION="$(get_module_version)"
 if [ -z "$MODULE_VERSION" ]; 
-    then abort "module version is missing"
+    then abort "module version is missing!"
 fi
 
 MAGISKSWAP="$MODPATH/system/bin/magiskswap"
 if [ ! -f "$MAGISKSWAP" ]; 
-    then abort "'magiskswap' script not found at $MAGISKSWAP"
+    then abort "'magiskswap' script not found at $MAGISKSWAP!"
 fi
 
 GETEVENT="$(command -v getevent 2>/dev/null)" 
 if [ -z "$GETEVENT" ];
-    then abort "getevent command not found, navigation won't work"
+    then abort "getevent command not found, navigation won't work!"
 fi
 
 
@@ -42,7 +42,7 @@ clear_screen() {
 read_key() {
     while true;
         do
-            EVENT="$("$GETEVENT" -lqc 1)" || abort "failed to read input events"
+            EVENT="$("$GETEVENT" -lqc 1)" || abort "failed to read input events!"
 
             case "$EVENT" in
                 *KEY_VOLUMEUP*DOWN*) 
@@ -244,7 +244,7 @@ get_summary_line() {
 print_swap_entries() {
     if [ ! -r "$1" ]; 
         then
-            msg "cannot read $1"
+            msg "cannot read $1!"
             return 1
     fi
 
@@ -267,7 +267,7 @@ print_swap_entries() {
             if (NR && !count) print " No active swap devices." 
         }
     ' "$1" || {
-        msg "failed to read swap entries from $1"
+        msg "failed to read swap entries from $1!"
         return 1
     }
 }
@@ -331,7 +331,7 @@ menu_status() {
 pick_priority() {
     CHOSEN_PRIO=""
 
-    select_menu "Select Swap Priority" "Higher priority = Preferred by kernel" \
+    select_menu "Select Swap Priority" "Higher priority = Preferred more by kernel" \
         "Default (no priority flag)" \
         "Low (0)" \
         "Normal (10)" \
@@ -389,7 +389,7 @@ menu_create() {
                 then return 0
             fi
 
-            if ! confirm "Confirm enabling swapfile" "Enable swapfile (priority: ${CHOSEN_PRIO:-default})" "Confirm"
+            if ! confirm "Confirm enabling swapfile?" "Enable swapfile (priority: ${CHOSEN_PRIO:-default})" "Confirm"
                 then return 0
             fi
 
@@ -436,7 +436,7 @@ menu_create() {
                 then WARN_SUB="${WARN_SUB} [replaces existing]"
             fi
 
-            confirm "Confirm Create Swapspace" "$WARN_SUB" "Confirm & create" || return 0
+            confirm "Confirm creating swapspace?" "$WARN_SUB" "Confirm & create" || return 0
     fi
 
     printf '\n'
@@ -468,13 +468,13 @@ menu_remove() {
 
     case "$MENU_CHOICE" in
         1)
-            if ! confirm "Confirm disabling swapfile" "Swapfile will be disabled and kept on disk" "Confirm" 
+            if ! confirm "Confirm disabling swapfile?" "Swapfile will be disabled and kept on disk" "Confirm" 
                 then return 0
             fi
             run_and_pause remove preserve
             ;;
         2)
-            if ! confirm "Confirm removing swapfile" "Swapfile ($SWAPFILE) will be removed" "Confirm"
+            if ! confirm "Confirm removing swapfile?" "Swapfile ($SWAPFILE) will be removed" "Confirm"
                 then return 0
             fi
             run_and_pause remove
@@ -486,7 +486,7 @@ menu_remove() {
 apply_swappiness() {
     if [ "$1" -eq 0 ]; 
         then 
-            if ! confirm "Confirm disabling swappiness" \
+            if ! confirm "Confirm disabling swappiness?" \
             "WARNING: Background apps may get killed instantly" \
             "Confirm (not recommended)" 
                 then return 0
