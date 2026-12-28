@@ -324,10 +324,6 @@ case $COMMAND in
     ;;
     *)
         MODULE_VERSION="$(get_module_version)"
-        if [ -z "$MODULE_VERSION" ];
-            then abort "module version is missing!"
-        fi
-
         cat << EOT
 
 magisk-swapspace $MODULE_VERSION by chkndrp

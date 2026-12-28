@@ -19,10 +19,6 @@
 . "$MODPATH/common.sh"
 
 MODULE_VERSION="$(get_module_version)"
-if [ -z "$MODULE_VERSION" ]; 
-    then abort "module version is missing!"
-fi
-
 MAGISKSWAP="$MODPATH/system/bin/magiskswap"
 if [ ! -f "$MAGISKSWAP" ]; 
     then abort "'magiskswap' script not found at $MAGISKSWAP!"
