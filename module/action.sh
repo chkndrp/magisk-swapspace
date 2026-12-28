@@ -30,7 +30,7 @@ fi
 
 GETEVENT="$(command -v getevent 2>/dev/null)" 
 if [ -z "$GETEVENT" ];
-    then abort "getevent command not found, navigation won't work!"
+    then abort "'getevent' command not found, navigation won't work!"
 fi
 
 
@@ -278,8 +278,8 @@ print_swaps_report() {
         then
             SW_SIZE="$(get_swapfile_size 2>/dev/null)"
             is_swap_mounted && \
-                SWAPFILE_INFO="$SWAPFILE (${SW_SIZE:-?}, mounted)" || \
-                SWAPFILE_INFO="$SWAPFILE (${SW_SIZE:-?}, not mounted)"
+                SWAPFILE_INFO="${SW_SIZE:-?}, mounted" || \
+                SWAPFILE_INFO="${SW_SIZE:-?}, not mounted"
     fi
 
     printf '\n========================================\n %s \n========================================\n'\
@@ -503,7 +503,6 @@ menu_swappiness() {
                 "Presets (60 / 100 / 150 / 200)" \
                 "Custom value (0-200)" \
                 "Reset to original value" \
-                "Show swappiness details" \
                 "Back"
 
             case "$MENU_CHOICE" in
@@ -537,8 +536,7 @@ menu_swappiness() {
                     apply_swappiness "$PICKED_VAL"
                 ;;
                 3) run_and_pause swappiness reset ;;
-                4) run_and_pause swappiness show ;;
-                5) return 0 ;;
+                4) return 0 ;;
             esac
     done
 }
