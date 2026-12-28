@@ -16,8 +16,18 @@
 NDK_ROOT ?= $(if $(ANDROID_NDK_HOME),$(ANDROID_NDK_HOME),$(ANDROID_NDK_ROOT))
 OUT_DIR ?= ../build/helper
 TOOLCHAIN := $(NDK_ROOT)/toolchains/llvm/prebuilt/linux-x86_64/bin
-CFLAGS := -std=c11 -O2 -Wall -Wextra -Werror -ffunction-sections -fdata-sections -fPIE
-LDFLAGS := -pie -Wl,--gc-sections -Wl,--strip-all -Wl,-z,relro -Wl,-z,now
+
+CFLAGS := -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffunction-sections -fdata-sections -fPIE \
+    -fstack-protector-strong \
+    -Wformat=2 -Werror=format-security \
+    -D_FORTIFY_SOURCE=2
+
+LDFLAGS := -pie \
+    -Wl,--gc-sections \
+    -Wl,-z,relro,-z,now \
+    -Wl,-z,noexecstack \
+    -Wl,--no-undefined
 
 .PHONY: all arm64 arm x86_64 x86
 all: arm64 arm x86_64 x86
