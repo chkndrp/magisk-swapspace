@@ -46,7 +46,7 @@ prepare_f2fs_swap() (
     F2FS_HELPER="$MODPATH/helper/f2fs-prep-$HELPER_ABI"
     if [ -z "$HELPER_ABI" ] || [ ! -x "$F2FS_HELPER" ]; 
         then
-            msg "WARNING: no compatible F2FS helper, swap may be unsafe"
+            msg "WARNING: no compatible F2FS helper. swap may be unsafe"
             return 0
     fi
 
@@ -58,11 +58,11 @@ prepare_f2fs_swap() (
     # The helper reserves 1 for loader errors and uses 3 for unsupported operations.
     case "$HELPER_STATUS" in
         1|126|127)
-            msg "WARNING: cannot run F2FS helper; swap may be unsafe"
+            msg "WARNING: cannot run F2FS helper. swap may be unsafe"
             return 0
         ;;
         3)
-            msg "WARNING: F2FS preparation unsupported; swap may be unsafe"
+            msg "WARNING: F2FS preparation unsupported. swap may be unsafe"
             return 0
         ;;
         *) return "$HELPER_STATUS" ;;
@@ -83,11 +83,11 @@ validate_range() {
     ERROR_MSG="$5"
 
     if ! is_integer "$INPUT_VALUE"; 
-        then abort "$PARAM_NAME parameter must be a number ($MIN-$MAX)"
+        then abort "$PARAM_NAME parameter must be a number ($MIN-$MAX)!"
     fi
 
     if [ "$INPUT_VALUE" -lt "$MIN" ] || [ "$INPUT_VALUE" -gt "$MAX" ]; 
-        then abort "$ERROR_MSG ($MIN-$MAX)"
+        then abort "$ERROR_MSG ($MIN-$MAX)!"
     fi
 }
 
@@ -98,18 +98,18 @@ validate_swap_size() {
     MAX_SIZE=1024 
 
     validate_range "VALUE" "$SIZE" "$MIN_SIZE" "$MAX_SIZE" \
-        "VALUE parameter is missing, or not in range"
+        "VALUE parameter is missing, or not in range!"
 }
 
 # Function to check available space in gigabytes
 checkFreeSpace() {
   REQUIRED_SPACE="$1"
-  AVAILABLE_SPACE="$(get_available_space_gb)" || abort "cannot determine available space"
+  AVAILABLE_SPACE="$(get_available_space_gb)" || abort "cannot determine available space!"
 
   # Check if required space is greater than available space
   if [ "$REQUIRED_SPACE" -gt "$AVAILABLE_SPACE" ]; 
     then
-        abort "insufficient space ($AVAILABLE_SPACE GB available)"
+        abort "insufficient space ($AVAILABLE_SPACE GB available)!"
   fi
 }
 
@@ -121,7 +121,7 @@ createSwapSpace(){
     DATA_FS="$(toybox stat -f -c %t /data)"
     case "$DATA_FS" in
         f2f52010|fffffffff2f52010) DATA_IS_F2FS=true ;;
-        ''|*[!0-9a-fA-F]*) abort "invalid /data filesystem type: $DATA_FS" ;;
+        ''|*[!0-9a-fA-F]*) abort "invalid /data filesystem type: $DATA_FS!" ;;
         *) DATA_IS_F2FS=false ;;
     esac
 
@@ -140,34 +140,34 @@ createSwapSpace(){
     if [ "$SIZE" = "preserve" ];
         then
             if ! [ -f "$SWAPFILE" ];
-                then abort "no existing swapfile"
+                then abort "no swapfile exists!"
 
             elif [ "$(readProp "ENABLE-SWAP")" = true ];
-                then abort "swapfile exists and is currently mounted"
+                then abort "swapfile exists and is currently mounted!"
             fi
         else
             # 1 Gigabyte = 1,048,576 Kilobytes
             SIZE_KB=$((SIZE * 1048576));
 
-            msg "creating $SIZE GB swapfile"
+            msg "creating $SIZE GB swapfile (it will take a while)"
             checkFreeSpace "$SIZE"
 
             if [ -f "$SWAPFILE" ];
                 then
-                    msg "swap-off and delete existing swapfile"
+                    msg "swapping-off and removing the existing swapfile"
                     swapoff "$SWAPFILE"
                     rm -f "$SWAPFILE" || abort "cannot remove swapfile!"
             fi
 
             if [ "$SIZE_KB" -le 0 ]; 
-                then abort "Swap file size calculation error. Size is too small."; 
+                then abort "swapfile size calculation error. size is too small!"; 
             fi
 
-            : > "$SWAPFILE" || abort "cannot create swapfile"
+            : > "$SWAPFILE" || abort "cannot create swapfile!"
             if [ "$DATA_IS_F2FS" = true ] && ! prepare_f2fs_swap "$SWAPFILE" "$SIZE_KB";
                 then
                     rm -f "$SWAPFILE"
-                    abort "cannot prepare swapfile for F2FS"
+                    abort "cannot prepare swapfile for F2FS!"
             fi
 
             # Keep f2fs's pinned allocation intact while zeroing the file
@@ -181,7 +181,7 @@ createSwapSpace(){
             if ! mkswap "$SWAPFILE" 1>/dev/null;
                 then
                     rm -f "$SWAPFILE"
-                    abort "cannot initialize swapfile"
+                    abort "cannot initialize swapfile!"
             fi
 
             chmod 600 "$SWAPFILE"
@@ -190,14 +190,14 @@ createSwapSpace(){
 
     if [ "$SIZE" = "preserve" ] && [ "$DATA_IS_F2FS" = true ] &&
         ! prepare_f2fs_swap "$SWAPFILE";
-        then abort "cannot prepare existing swapfile for F2FS"
+        then abort "cannot prepare existing swapfile for F2FS!"
     fi
 
-    msg "mounting swapfile (It will take a while)"
+    msg "mounting swapfile"
 
     # Use the toybox version of the "swapon" applet as it has the priority switch
     if ! toybox swapon $PRIORITY $SWAPFILE;
-        then abort "cannot enable swapfile"
+        then abort "cannot mount swapfile!"
     fi
 
     modifyProp ENABLE-SWAP true
@@ -209,7 +209,7 @@ case $COMMAND in
         # OPTIONALVALUE parameters
         if [ -n "$OPTIONALVALUE" ]; 
             then validate_range "PRIORITY" "$OPTIONALVALUE" 0 32767 \
-                "PRIORITY parameter is not in range"
+                "PRIORITY parameter is not in range!"
         fi
 
         # VALUE parameters
@@ -220,7 +220,7 @@ case $COMMAND in
                 validate_swap_size "$VALUE"
                 createSwapSpace "$VALUE" "$OPTIONALVALUE"
         else 
-            abort "VALUE parameter is missing, or not in range (1-1024)"
+            abort "VALUE parameter is missing, or not in range (1-1024)!"
         fi
     ;; 
 
@@ -244,9 +244,9 @@ case $COMMAND in
         if [ "$VALUE" = "swapon" ];
             then
                 msg "performing a swap-on operation"
-                if toybox swapon "$SWAPFILE";
-                    then msg "successfully performed a swap-on operation";
-                    else msg "couldn't swap-on, maybe it's already mounted?";
+                if toybox swapon "$SWAPFILE"
+                    then msg "successfully performed a swap-on operation"
+                    else msg "couldn't swap-on, maybe it's already mounted?"
                 fi
                 msg "(hint): temporarily swap-off using (\"magiskswap status swapoff\")"
                 return
@@ -255,8 +255,8 @@ case $COMMAND in
             then
                 msg "performing a temporary swap-off operation"
                 if toybox swapoff "$SWAPFILE";
-                    then msg "successfully performed a temporary swap-off operation";
-                    else msg "couldn't swap-off, maybe it's already dismounted?";
+                    then msg "successfully performed a temporary swap-off operation"
+                    else msg "couldn't swap-off, maybe it's already dismounted?"
                 fi
                 msg "(hint): swap-on using (\"magiskswap status swapon\")"
                 return
@@ -293,7 +293,7 @@ case $COMMAND in
                         deleteProp "BACKUP-SWAP"
                         deleteProp "SWAPPINESS"
                     else
-                        abort "no backup was set yet, swappiness is unmodified"
+                        abort "no backup was set yet, swappiness is unmodified!"
                 fi
             return
         fi
@@ -304,12 +304,12 @@ case $COMMAND in
                 MAX_SWAP=200
 
                 validate_range "VALUE" "$VALUE" "$MIN_SWAP" "$MAX_SWAP" \
-                    "VALUE is missing, or not in range"
+                    "VALUE is missing, or not in range!"
 
                 if [ "$VALUE" -eq 0 ];
                     then
-                        msg "WARNING: Setting swappiness to 0 stops swapping to disk completely"
-                        msg "WARNING: Use this with caution, as OOM situations might occur"
+                        msg "WARNING: setting swappiness to 0 stops swapping to disk completely"
+                        msg "WARNING: use this with caution, as OOM situations might occur!"
                 fi
 
                 # Backup first, so the value can be reset without needing a reboot
@@ -319,13 +319,13 @@ case $COMMAND in
                 setKernelTune "$SWAPPINESS_SYSCTL_ENTRY" "$VALUE"
                 modifyProp "SWAPPINESS" "$VALUE"
             else
-                abort "VALUE is missing, or not in range ($MIN_SWAP-$MAX_SWAP)"
+                abort "VALUE is missing, or not in range ($MIN_SWAP-$MAX_SWAP)!"
         fi
     ;;
     *)
         MODULE_VERSION="$(get_module_version)"
-        if [ -z "$MODULE_VERSION" ]; 
-            then abort "module version is missing";
+        if [ -z "$MODULE_VERSION" ];
+            then abort "module version is missing!"
         fi
 
         cat << EOT
